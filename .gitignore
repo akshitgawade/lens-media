@@ -38,6 +38,7 @@ backend/.venv/
 
 # Internal Agent / Tooling state
 .freebuff/
+.lovable/
 /AGENTS.md
 /BACKEND_SETUP.md
 /DEPLOYMENT.md
