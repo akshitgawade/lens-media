@@ -7,6 +7,9 @@ from typing import Any
 from dotenv import load_dotenv
 load_dotenv()
 
+# Runtime env access is handled inside get_supabase_client() so that Vercel
+# serverless functions see the latest env for each invocation.
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -36,8 +39,10 @@ class AnalyzeResponse(BaseModel):
     signals: dict[str, Any]
 
 
-SUPABASE_URL = os.getenv("SUPABASE_URL", "")
-SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_SERVICE_KEY", "")
+SUPABASE_ENV_DEFAULTS = {
+    "SUPABASE_URL": os.getenv("SUPABASE_URL", ""),
+    "SUPABASE_SERVICE_KEY": os.getenv("SUPABASE_SERVICE_KEY", ""),
+}
 
 app = FastAPI(title="Narrative Lens Backend", version="1.0.0")
 app.add_middleware(
@@ -53,14 +58,27 @@ app.add_middleware(
 _supabase_client: Client | None = None
 
 
+def _get_backend_env() -> tuple[str, str]:
+    """Return (SUPABASE_URL, SUPABASE_SERVICE_KEY) from the current runtime.
+
+    Prefer live environment variables so Vercel serverless functions see the
+    values injected for the current invocation. Fall back to the values that
+    were present at import time only when the runtime variables are missing.
+    """
+    url = os.getenv("SUPABASE_URL") or SUPABASE_ENV_DEFAULTS["SUPABASE_URL"]
+    key = os.getenv("SUPABASE_SERVICE_KEY") or SUPABASE_ENV_DEFAULTS["SUPABASE_SERVICE_KEY"]
+    return url, key
+
+
 def get_supabase_client() -> Client:
     global _supabase_client
     if _supabase_client is None:
-        if not SUPABASE_URL or not SUPABASE_SERVICE_KEY:
+        supabase_url, supabase_service_key = _get_backend_env()
+        if not supabase_url or not supabase_service_key:
             raise RuntimeError(
                 "SUPABASE_URL and SUPABASE_SERVICE_KEY must be set before using the backend.",
             )
-        _supabase_client = create_client(SUPABASE_URL, SUPABASE_SERVICE_KEY)
+        _supabase_client = create_client(supabase_url, supabase_service_key)
     return _supabase_client
 
 
@@ -363,7 +381,7 @@ def analyze(payload: AnalyzeRequest) -> AnalyzeResponse:
 def generate_event(payload: GenerateEventRequest) -> dict[str, str]:
     from nlp_pipeline import generate_event_coverage
     
-    # 1. Generate core coverage structure via Gemini
+    # 1. Generate core coverage structure via LLM (Groq)
     gen_data = generate_event_coverage(payload.query)
     if not gen_data:
         raise HTTPException(
@@ -775,5 +793,5 @@ def search_real_articles(payload: SearchRequest) -> dict[str, str]:
 if __name__ == "__main__":
     import uvicorn
 
-    port = int(os.getenv("PORT", "8000"))
+    port = int(os.getenv("PORT", "8005"))
     uvicorn.run("main:app", host="0.0.0.0", port=port, reload=False)

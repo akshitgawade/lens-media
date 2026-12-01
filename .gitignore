@@ -74,6 +74,7 @@ test-*.js
 
 # Frontend builds
 node_modules
+package-lock.json
 dist
 dist-ssr
 .output
@@ -85,6 +86,12 @@ dist-ssr
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars
+
+# Vercel build output / CLI metadata
+.vercel/
+
+# Bun lockfiles — keep the project’s existing lockfile only
+bun.lockb
 
 # Editor directories and files
 .vscode/*

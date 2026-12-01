@@ -84,7 +84,7 @@ pip install -r requirements.txt
 python -m spacy download en_core_web_sm
 python main.py
 ```
-Backend API will be running at `http://localhost:8000`.
+Backend API will be running at `http://localhost:8005`.
 
 ### 3. Run the Frontend
 
@@ -97,7 +97,7 @@ bun install
 # Start development server
 bun run dev
 ```
-Frontend will be available at `http://localhost:8080` (or `http://localhost:5173`).
+Frontend will be available at `http://localhost:3005`.
 
 ---
 
@@ -125,7 +125,7 @@ Frontend will be available at `http://localhost:8080` (or `http://localhost:5173
 
 ## Development Guidelines
 
-Narrative Lens was developed with AI assistance, including Lovable. The application code, analysis pipeline, and configuration are maintained in this repository.
+Narrative Lens was developed with AI assistance. The application code, analysis pipeline, and configuration are maintained in this repository.
 
-- **Lovable Sync**: This repository is connected to Lovable. Never force-push, rebase, or amend commits that have already been pushed to maintain clean sync history.
 - **Demo Stability**: The live demo dashboard (`dashboard.$eventId.tsx`) relies on `fetchEventBundle()` from `src/lib/narrative-data.ts`. Backend additions should use separate endpoints to protect demo availability.
+- **Deployment**: Secure the backend's write endpoints and review access policies before exposing the application publicly.

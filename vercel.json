@@ -1,0 +1,10 @@
+{
+  "framework": "tanstack-start",
+  "functions": {
+    "backend/vercel_app.py": {
+      "runtime": "python",
+      "memory": 1024,
+      "maxDuration": 30
+    }
+  }
+}

@@ -17,7 +17,7 @@ const OUTLETS = [
 // Local development must not accidentally use the deployed backend from a
 // shared .env file. Production keeps using the configured public backend.
 const SEARCH_BACKEND_URL = import.meta.env.DEV
-  ? (import.meta.env.VITE_LOCAL_BACKEND_URL || "http://127.0.0.1:8000")
+  ? (import.meta.env.VITE_LOCAL_BACKEND_URL || "http://127.0.0.1:8005")
   : (import.meta.env.VITE_BACKEND_URL ||
     import.meta.env.VITE_SEARCH_BACKEND_URL ||
     "https://narrative-lens-backend-production.up.railway.app");

@@ -256,8 +256,9 @@ export async function fetchSavedAnalyses(): Promise<SavedAnalysisRow[]> {
 }
 
 const ANALYZE_SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "https://lnycmvscjimmdritmoul.supabase.co";
-const ANALYZE_ANON_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxueWNtdnNjamltbWRyaXRtb3VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUwMDMzMzAsImV4cCI6MjEwMDU3OTMzMH0.FDxriw9LT9NOkXnvvOtvACMHV000owMCENBOqk8ydDo";
-const LOCAL_BACKEND_URL = import.meta.env.VITE_LOCAL_BACKEND_URL || "http://127.0.0.1:8000";
+const LOCAL_BACKEND_URL = import.meta.env.VITE_LOCAL_BACKEND_URL || "http://127.0.0.1:8005";
+
+const ANALYZE_ANON_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 export async function analyzeArticle(
   articleId: string,
@@ -286,9 +287,18 @@ export async function analyzeArticle(
     return;
   }
 
-  // Use Supabase Edge Function — never expose service-role key, use anon key + user JWT
+  // Use Supabase Edge Function — caller identity comes from the
+  // caller's own session. Do not send a hardcoded anon key here; if
+  // VITE_SUPABASE_PUBLISHABLE_KEY is missing in production this path
+  // fails fast rather than authenticating as a stale shared key.
   const { data: sessData } = await supabase.auth.getSession();
-  const token = sessData.session?.access_token ?? ANALYZE_ANON_KEY;
+  const token = sessData.session?.access_token;
+
+  if (!token || !ANALYZE_ANON_KEY) {
+    throw new Error(
+      "Analyze is not configured for this session. Ensure you are signed in and VITE_SUPABASE_PUBLISHABLE_KEY is set.",
+    );
+  }
 
   const response = await fetch(`${ANALYZE_SUPABASE_URL}/functions/v1/analyze-article`, {
     method: "POST",
