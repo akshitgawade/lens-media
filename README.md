@@ -125,5 +125,7 @@ Frontend will be available at `http://localhost:8080` (or `http://localhost:5173
 
 ## Development Guidelines
 
+Narrative Lens was developed with AI assistance, including Lovable. The application code, analysis pipeline, and configuration are maintained in this repository.
+
 - **Lovable Sync**: This repository is connected to Lovable. Never force-push, rebase, or amend commits that have already been pushed to maintain clean sync history.
 - **Demo Stability**: The live demo dashboard (`dashboard.$eventId.tsx`) relies on `fetchEventBundle()` from `src/lib/narrative-data.ts`. Backend additions should use separate endpoints to protect demo availability.

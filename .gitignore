@@ -38,6 +38,16 @@ backend/.venv/
 
 # Internal Agent / Tooling state
 .freebuff/
+/AGENTS.md
+/BACKEND_SETUP.md
+/DEPLOYMENT.md
+/HANDOFF.md
+/implementation_plan.md
+/usercmd.md
+/docs/
+/src/routes/README.md
+/scripts/create-users.js
+/supabase/seed_test_users.sql
 
 # Logs & Debug Dumps
 logs/
